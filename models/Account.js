@@ -13,7 +13,7 @@ const accountSchema = new mongoose.Schema(
         },
         type: {
             type: String,
-            enum: ["cash", "bank", "card", "wallet"],
+            enum: ["cash", "bank", "credit", "savings"],
             required: true
         },
         balance: {
