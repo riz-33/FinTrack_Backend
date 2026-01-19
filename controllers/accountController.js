@@ -1,3 +1,4 @@
+import { request } from "express";
 import Account from "../models/Account.js";
 
 export const createAccount = async (req, res) => {
@@ -9,7 +10,7 @@ export const createAccount = async (req, res) => {
             name,
             type,
             balance,
-            currency
+            currency: req.user.baseCurrency || currency
         });
 
         res.status(201).json(account);
