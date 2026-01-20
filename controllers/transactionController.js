@@ -7,6 +7,7 @@ import Account from "../models/Account.js";
 export const createTransaction = async (req, res) => {
   try {
     const {
+      description,
       type,
       amount,
       accountId,
@@ -33,6 +34,7 @@ export const createTransaction = async (req, res) => {
 
       transaction = await Transaction.create({
         userId: req.user.id,
+        description,
         type,
         amount,
         accountId,
@@ -53,6 +55,7 @@ export const createTransaction = async (req, res) => {
 
       transaction = await Transaction.create({
         userId: req.user.id,
+        description,
         type,
         amount,
         accountId,
@@ -78,6 +81,7 @@ export const createTransaction = async (req, res) => {
 
       transaction = await Transaction.create({
         userId: req.user.id,
+        transaction,
         type,
         amount,
         fromAccountId,

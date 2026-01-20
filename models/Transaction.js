@@ -7,7 +7,10 @@ const transactionSchema = new mongoose.Schema(
             ref: "User",
             required: true
         },
-
+        description: {
+            type: String,
+            required: true
+        },
         type: {
             type: String,
             enum: ["income", "expense", "transfer"],
