@@ -3,12 +3,12 @@ import Transaction from "../models/Transaction.js";
 
 export const setBudget = async (req, res) => {
   try {
-    const { categoryId, amount, month } = req.body;
+    const { category, amount, month } = req.body;
 
     const budget = await Budget.findOneAndUpdate(
       {
         userId: req.user.id,
-        categoryId,
+        category,
         month
       },
       { amount },
@@ -28,7 +28,7 @@ export const getBudgetStatus = async (req, res) => {
     const budgets = await Budget.find({
       userId: req.user.id,
       month
-    }).populate("categoryId", "name");
+    }).populate("category", "name");
 
     const results = [];
 
@@ -37,7 +37,7 @@ export const getBudgetStatus = async (req, res) => {
         {
           $match: {
             userId: req.user.id,
-            categoryId: budget.categoryId._id,
+            category: budget.categoryId,
             type: "expense",
             date: {
               $gte: new Date(`${month}-01`),
@@ -56,8 +56,8 @@ export const getBudgetStatus = async (req, res) => {
       const spentAmount = spent[0]?.total || 0;
 
       results.push({
-        category: budget.categoryId.name,
-        budget: budget.amount,
+        category: budget.category.name,
+        limit: budget.amount,
         spent: spentAmount,
         remaining: budget.amount - spentAmount,
         exceeded: spentAmount > budget.amount

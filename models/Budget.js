@@ -7,10 +7,14 @@ const budgetSchema = new mongoose.Schema(
             ref: "User",
             required: true
         },
+        category: {
+            type: String,
+            required: true,
+        },
         categoryId: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "Category",
-            required: true
+            ref: "category",
+            // required: true
         },
         amount: {
             type: Number,
