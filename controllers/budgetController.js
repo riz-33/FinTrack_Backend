@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Budget from "../models/Budget.js";
 import Transaction from "../models/Transaction.js";
 
@@ -9,10 +10,10 @@ export const setBudget = async (req, res) => {
       {
         userId: req.user.id,
         category,
-        month
+        month,
       },
       { amount },
-      { upsert: true, new: true }
+      { upsert: true, new: true },
     );
 
     res.json(budget);
@@ -24,45 +25,44 @@ export const setBudget = async (req, res) => {
 export const getBudgetStatus = async (req, res) => {
   try {
     const { month } = req.query;
+    const budgets = await Budget.find({ userId: req.user.id, month });
 
-    const budgets = await Budget.find({
-      userId: req.user.id,
-      month
-    }).populate("category", "name");
+    // 2. Convert string ID to ObjectId for the aggregation
+    const userObjectId = new mongoose.Types.ObjectId(req.user.id);
 
-    const results = [];
+    const results = await Promise.all(
+      budgets.map(async (budget) => {
+        // Simple date range
+        const start = new Date(`${month}-01`);
+        const end = new Date(new Date(start).setMonth(start.getMonth() + 1));
 
-    for (let budget of budgets) {
-      const spent = await Transaction.aggregate([
-        {
-          $match: {
-            userId: req.user.id,
-            category: budget.categoryId,
-            type: "expense",
-            date: {
-              $gte: new Date(`${month}-01`),
-              $lt: new Date(new Date(`${month}-01`).setMonth(new Date(`${month}-01`).getMonth() + 1))
-            }
-          }
-        },
-        {
-          $group: {
-            _id: null,
-            total: { $sum: "$amount" }
-          }
-        }
-      ]);
+        const spent = await Transaction.aggregate([
+          {
+            $match: {
+              userId: userObjectId, // 3. Use the converted ObjectId here
+              category: budget.category,
+              date: { $gte: start, $lt: end },
+            },
+          },
+          {
+            $group: {
+              _id: null,
+              total: { $sum: "$amount" },
+            },
+          },
+        ]);
 
-      const spentAmount = spent[0]?.total || 0;
+        const spentAmount = spent[0]?.total || 0;
 
-      results.push({
-        category: budget.category.name,
-        limit: budget.amount,
-        spent: spentAmount,
-        remaining: budget.amount - spentAmount,
-        exceeded: spentAmount > budget.amount
-      });
-    }
+        return {
+          category: budget.category,
+          limit: budget.amount,
+          spent: spentAmount,
+          remaining: budget.amount - spentAmount,
+          exceeded: spentAmount > budget.amount,
+        };
+      }),
+    );
 
     res.json(results);
   } catch (error) {
