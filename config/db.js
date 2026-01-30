@@ -12,11 +12,14 @@ const connectDB = async () => {
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(uri, {
-      bufferCommands: false,
-    }).then((m) => {
-      console.log("MongoDB Connected");
-      return m;
+    const opts = {
+      bufferCommands: true, // Change this to true
+      serverSelectionTimeoutMS: 5000,
+    };
+
+    cached.promise = mongoose.connect(uri, opts).then((mongoose) => {
+      console.log("New MongoDB Connection Established");
+      return mongoose;
     });
   }
 
