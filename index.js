@@ -13,7 +13,15 @@ const app = express();
 
 connectDB().catch(err => console.error("Initial connection failed:", err));
 
-app.use(cors());
+app.use(cors({
+    origin: [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "https://fintrack-frontend-nine.vercel.app" // Your actual deployed frontend URL
+    ],
+    credentials: true
+}));
+
 app.use(express.json());
 
 // API Routes
