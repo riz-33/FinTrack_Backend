@@ -4,6 +4,7 @@ import User from "../models/User.js";
 import connectDB from '../config/db.js'
 
 export const register = async (req, res) => {
+  await connectDB();
   try {
     const { name, email, password } = req.body;
 
@@ -75,23 +76,29 @@ export const login = async (req, res) => {
 };
 
 export const updateAvatar = async (req, res) => {
-  const { avatar } = req.body;
+  try {
+    const { avatar } = req.body;
 
-  const user = await User.findByIdAndUpdate(
-    req.user.id,
-    { avatar },
-    { new: true }
-  );
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { avatar },
+      { new: true }
+    );
 
-  res.json({
-    token: req.headers.authorization.split(" ")[1],
-    user: {
-      id: user._id,
-      name: user.name,
-      email: user.email,
-      avatar: user.avatar,
-    },
-  });
+    res.json({
+      token: req.headers.authorization.split(" ")[1],
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+      },
+    });
+  } catch (error) {
+    console.error("Error updating avatar:", error);
+    res.status(500).json({ message: error.message });
+  }
+
 };
 
 export const updateProfile = async (req, res) => {
