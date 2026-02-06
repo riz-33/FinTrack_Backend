@@ -30,7 +30,9 @@ export const register = async (req, res) => {
       user: {
         id: user._id,
         name: user.name,
-        email: user.email
+        email: user.email,
+        avatar: user.avatar,
+        baseCurrency: user.baseCurrency
       }
     });
   } catch (error) {
@@ -62,10 +64,84 @@ export const login = async (req, res) => {
       user: {
         id: user._id,
         name: user.name,
-        email: user.email
+        email: user.email,
+        avatar: user.avatar,
+        baseCurrency: user.baseCurrency
       }
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
+};
+
+export const updateAvatar = async (req, res) => {
+  const { avatar } = req.body;
+
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { avatar },
+    { new: true }
+  );
+
+  res.json({
+    token: req.headers.authorization.split(" ")[1],
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar,
+    },
+  });
+};
+
+export const updateProfile = async (req, res) => {
+  const { name, email } = req.body;
+
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { name, email },
+    { new: true }
+  );
+
+  res.json({
+    token: req.headers.authorization.split(" ")[1],
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar,
+      baseCurrency: user.baseCurrency
+    },
+  });
+};
+
+export const updatePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  const user = await User.findById(req.user.id);
+  const isMatch = await bcrypt.compare(currentPassword, user.password);
+
+  if (!isMatch) {
+    return res.status(400).json({ message: "Current password is incorrect" });
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  user.password = hashedPassword;
+  await user.save();
+  res.json({ message: "Password updated successfully" });
+};
+
+export const getUser = async (req, res) => {
+  const user =
+    await User.findById(req.user.id).select("-password");
+
+  res.json({
+    token: req.headers.authorization.split(" ")[1],
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar,
+      baseCurrency: user.baseCurrency
+    },
+  });
 };

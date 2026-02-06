@@ -22,7 +22,12 @@ const userSchema = new mongoose.Schema(
     plan: {
       type: String,
       default: "free"
-    }
+    },
+    avatar: {
+      type: String,
+      default: "",
+    },
+
   },
   { timestamps: true }
 );
